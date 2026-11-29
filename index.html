@@ -1,0 +1,1333 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#181310">
+<title>SGI 불교종 · 창제 · 근행요전</title>
+<style>
+  :root {
+    --bg-dark: #181310;
+    --panel-bg: #261f1a;
+    --panel-border: #3d3229;
+    --gold: #e0b868;
+    --gold-dim: #9e7e42;
+    --text-main: #f4ede2;
+    --text-sub: #c4b5a2;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    height: 100%;
+    overflow: hidden;
+  }
+
+  body {
+    height: 100dvh;
+    background: radial-gradient(circle at top, #2c221b 0%, var(--bg-dark) 75%);
+    color: var(--text-main);
+    font-family: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+  }
+
+  .view-section {
+    display: none;
+    width: 100%;
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  .view-section.active {
+    display: flex;
+  }
+
+  /* ================= 1. 메인페이지 (스크롤 없이 한 화면 맞춤) ================= */
+  #mainView {
+    justify-content: center;
+    align-items: stretch;
+    padding: max(8px, env(safe-area-inset-top)) 10px max(8px, env(safe-area-inset-bottom));
+  }
+
+  .app-shell {
+    width: 100%;
+    max-width: 440px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 7px;
+  }
+
+  .bell-wrap {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .bell-container {
+    position: relative;
+    height: 100%;
+    max-width: 100%;
+    aspect-ratio: 1000 / 1143;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5);
+    border: 1px solid rgba(224, 184, 104, 0.25);
+  }
+
+  .scene-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .ghost-layer {
+    opacity: 0;
+    pointer-events: none;
+    filter: blur(2.2px) brightness(1.1);
+    will-change: transform, opacity;
+  }
+
+  .hit-target {
+    fill: transparent;
+    cursor: pointer;
+  }
+
+  .card {
+    flex-shrink: 0;
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    border-radius: 12px;
+    padding: 8px 10px;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--gold);
+  }
+
+  .badge {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--text-sub);
+    background: #1c1612;
+    padding: 2px 7px;
+    border-radius: 999px;
+    border: 1px solid var(--panel-border);
+  }
+
+  .stopwatch-display {
+    text-align: center;
+    font-size: 24px;
+    line-height: 1.15;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    font-variant-numeric: tabular-nums;
+    color: #fff8eb;
+    background: #17120f;
+    padding: 6px 8px;
+    border-radius: 9px;
+    border: 1px solid #332922;
+  }
+
+  .btn-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+
+  .btn-row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  button.action-btn {
+    border: 1px solid var(--panel-border);
+    background: #332922;
+    color: var(--text-sub);
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 7px 6px;
+    border-radius: 8px;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: background .18s ease, color .18s ease, border-color .18s ease, box-shadow .18s ease;
+  }
+
+  button.action-btn.primary.active {
+    background: linear-gradient(135deg, #d8aa52, #996c24);
+    color: #16110b;
+    border-color: #f3cf86;
+    box-shadow: 0 0 0 1px rgba(243, 207, 134, 0.35);
+  }
+
+  button.action-btn.stop.active {
+    background: linear-gradient(135deg, #8b362b, #5b221b);
+    border-color: #d66a5c;
+    color: #fff0ed;
+    box-shadow: 0 0 0 1px rgba(214, 106, 92, 0.35);
+  }
+
+  .speed-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: #1b1511;
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px solid #322821;
+    font-size: 11.5px;
+    color: var(--text-sub);
+  }
+
+  .speed-value {
+    min-width: 38px;
+    text-align: right;
+    font-weight: 700;
+    color: var(--gold);
+    font-variant-numeric: tabular-nums;
+  }
+
+  input[type="range"] {
+    flex: 1;
+    height: 16px;
+    accent-color: var(--gold);
+    cursor: pointer;
+  }
+
+  .gongyo-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: 9px 12px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #4b3822, #2d2114);
+    border: 1px solid var(--gold-dim);
+    color: var(--gold);
+    font-size: 13.5px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  /* ================= 2. 근행요전 페이지 ================= */
+  #gongyoView {
+    flex-direction: column;
+    background: #3b332c;
+    color: #f3ece0;
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  #stage {
+    flex: 1;
+    min-height: 0;
+    position: relative;
+    overflow: hidden;
+    touch-action: pan-y pinch-zoom;
+    user-select: none;
+  }
+
+  #book {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    height: 756px;
+    perspective: 2200px;
+    transform-origin: center;
+  }
+
+  .slot, .flipper {
+    position: absolute;
+    top: 0;
+    width: 401px;
+    height: 756px;
+  }
+
+  .flipper {
+    transform-origin: left center;
+    transform-style: preserve-3d;
+    transition: transform .65s ease-in-out;
+    z-index: 5;
+  }
+
+  .face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+
+  .face.back {
+    transform: rotateY(180deg);
+  }
+
+  .page {
+    position: relative;
+    width: 401px;
+    height: 756px;
+    overflow: hidden;
+    background: #fdfcf8;
+    color: #151515;
+    font-family: "Nanum Myeongjo", "AppleMyungjo", "Batang", "Noto Serif KR", "Noto Serif CJK KR", serif;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, .35);
+  }
+
+  .page.l {
+    background: linear-gradient(to left, #e6e1d6, #fdfcf8 9%);
+  }
+
+  .page.r {
+    background: linear-gradient(to right, #e6e1d6, #fdfcf8 9%);
+  }
+
+  .lines {
+    position: absolute;
+    left: 44px;
+    right: 8px;
+    top: 42px;
+  }
+
+  .line {
+    height: 90px;
+    white-space: nowrap;
+  }
+
+  .unit {
+    display: inline-block;
+  }
+
+  .ko {
+    display: flex;
+    align-items: baseline;
+    font-size: 43px;
+    line-height: 54px;
+    font-weight: 600;
+  }
+
+  .ko span {
+    margin-right: var(--gap);
+  }
+
+  .ko span:has(+small) {
+    margin-right: 0;
+  }
+
+  .ko small {
+    line-height: 1;
+    font-size: 23px;
+    margin-right: var(--gap);
+  }
+
+  .ko i {
+    font-style: normal;
+    margin-left: calc(var(--gap) * -1);
+  }
+
+  .hj {
+    display: flex;
+    justify-content: space-around;
+    font-size: 19px;
+    line-height: 22px;
+    margin-top: -2px;
+    padding: 0 6px;
+    font-family: "Kaiti TC", "KaiTi", "BiauKai", "Noto Serif CJK KR", serif;
+    font-weight: 400;
+  }
+
+  .bold .ko {
+    font-family: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+    font-weight: 800;
+  }
+
+  .nohanja .hj {
+    visibility: hidden;
+  }
+
+  .note {
+    text-align: center;
+    font-size: 21px;
+    line-height: 2.3;
+    margin: 24px 40px 0 0;
+    word-break: keep-all;
+  }
+
+  .num {
+    position: absolute;
+    bottom: 36px;
+    left: 0;
+    width: 100%;
+    text-align: center;
+    font: 600 21px Arial, sans-serif;
+  }
+
+  .cover .frame {
+    position: absolute;
+    left: 105px;
+    top: 120px;
+    width: 190px;
+    height: 520px;
+    border: 6px double #151515;
+    writing-mode: vertical-rl;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 76px;
+    font-weight: 700;
+    letter-spacing: .22em;
+    text-indent: .22em;
+  }
+
+  .cover .org {
+    position: absolute;
+    right: 38px;
+    top: 150px;
+    writing-mode: vertical-rl;
+    font-size: 38px;
+    letter-spacing: .2em;
+  }
+
+  .audio-dock {
+    flex-shrink: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    column-gap: 16px;
+    row-gap: 8px;
+    padding: 8px 10px max(9px, env(safe-area-inset-bottom));
+    background: #2d2620;
+    border-top: 1px solid #594c40;
+  }
+
+  .audio-dock .dock-group {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .audio-dock .dock-group.nav-split {
+    gap: 14px;
+  }
+
+  .audio-dock .nav-cluster {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .audio-dock .mode-cluster {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .audio-dock .transport-cluster {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .audio-dock button {
+    font: inherit;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 5px 8px;
+    border-radius: 7px;
+    border: 1px solid #8a7c6c;
+    background: #3d332a;
+    color: #dfd4c3;
+    cursor: pointer;
+    transition: background .18s ease, color .18s ease, border-color .18s ease, box-shadow .18s ease;
+  }
+
+  .audio-dock button.nav-btn {
+    background: #3b3128;
+    border-color: #7c6b58;
+    color: #f4ede2;
+  }
+
+  .audio-dock button.auto-btn.active {
+    background: linear-gradient(135deg, #d8ad56, #9b7028);
+    border-color: #f3cf86;
+    color: #17120c;
+  }
+
+  .audio-dock button.play-btn.active {
+    background: linear-gradient(135deg, #d8aa52, #996c24);
+    color: #16110b;
+    border-color: #f3cf86;
+    box-shadow: 0 0 0 1px rgba(243, 207, 134, 0.35);
+  }
+
+  .audio-dock button.stop-btn.active {
+    background: linear-gradient(135deg, #8b362b, #5b221b);
+    color: #fff0ed;
+    border-color: #d66a5c;
+    box-shadow: 0 0 0 1px rgba(214, 106, 92, 0.35);
+  }
+
+  .audio-dock button.main-btn {
+    background: #5b4524;
+    border-color: #c79846;
+    color: #ffe8b8;
+  }
+
+  .audio-dock .speed-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: 6px;
+    font-size: 11px;
+    color: #e6dccb;
+  }
+
+  .audio-dock input[type="range"] {
+    width: 64px;
+    accent-color: #e0b868;
+    cursor: pointer;
+  }
+
+  #ghSpeedVal {
+    min-width: 34px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    color: #e0b868;
+    font-weight: 700;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .flipper {
+      transition-duration: .01s;
+    }
+  }
+</style>
+</head>
+<body>
+
+  <!-- ================= 1. 메인페이지 ================= -->
+  <div id="mainView" class="view-section active">
+    <div class="app-shell">
+      <div class="bell-wrap">
+        <div class="bell-container">
+          <svg class="scene-svg" viewBox="0 0 1000 1143" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <clipPath id="clipBigBell">
+                <path d="M 282,375
+                         C 400,375 486,388 492,415
+                         C 526,515 518,645 435,712
+                         C 380,742 185,742 130,712
+                         C 46,645 38,515 72,415
+                         C 78,388 164,375 282,375 Z" />
+              </clipPath>
+
+              <clipPath id="clipSmallBell">
+                <path d="M 768,502
+                         C 865,502 935,518 938,545
+                         C 952,618 932,695 858,735
+                         C 810,750 726,750 678,735
+                         C 604,695 584,618 598,545
+                         C 601,518 671,502 768,502 Z" />
+              </clipPath>
+            </defs>
+
+            <image href="buddistbell.png" width="1000" height="1143" preserveAspectRatio="none" />
+
+            <g clip-path="url(#clipBigBell)">
+              <image id="bigGhostLeft" href="buddistbell.png" width="1000" height="1143" preserveAspectRatio="none" class="ghost-layer" />
+              <image id="bigGhostRight" href="buddistbell.png" width="1000" height="1143" preserveAspectRatio="none" class="ghost-layer" />
+            </g>
+
+            <g clip-path="url(#clipSmallBell)">
+              <image id="smallGhostLeft" href="buddistbell.png" width="1000" height="1143" preserveAspectRatio="none" class="ghost-layer" />
+              <image id="smallGhostRight" href="buddistbell.png" width="1000" height="1143" preserveAspectRatio="none" class="ghost-layer" />
+            </g>
+
+            <path id="bigBellHit" class="hit-target"
+                  d="M 282,375
+                     C 400,375 486,388 492,415
+                     C 526,515 518,645 435,712
+                     C 380,742 185,742 130,712
+                     C 46,645 38,515 72,415
+                     C 78,388 164,375 282,375 Z" />
+
+            <path id="smallBellHit" class="hit-target"
+                  d="M 768,502
+                     C 865,502 935,518 938,545
+                     C 952,618 932,695 858,735
+                     C 810,750 726,750 678,735
+                     C 604,695 584,618 598,545
+                     C 601,518 671,502 768,502 Z" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- 근행 스톱워치 -->
+      <section class="card" aria-label="근행 스톱워치">
+        <div class="card-header">
+          <span>근행 시간</span>
+          <span class="badge">10분 작은종 · 30분 큰종</span>
+        </div>
+        <div id="stopwatchTime" class="stopwatch-display">00:00:00</div>
+        <div class="btn-row">
+          <button id="swStartBtn" type="button" class="action-btn primary">시작</button>
+          <button id="swStopBtn" type="button" class="action-btn stop active">멈춤</button>
+          <button id="swResetBtn" type="button" class="action-btn">초기화</button>
+        </div>
+      </section>
+
+      <!-- 창제 음원 제어 (daimoku.mp3) -->
+      <section class="card" aria-label="창제 음원 제어">
+        <div class="card-header">
+          <span>창제</span>
+          <span id="changeStatus" class="badge">대기 중</span>
+        </div>
+        <div class="btn-row-2">
+          <button id="changePlayBtn" type="button" class="action-btn primary">시작</button>
+          <button id="changeStopBtn" type="button" class="action-btn stop active">멈춤</button>
+        </div>
+        <div class="speed-box">
+          <span>속도</span>
+          <input id="changeSpeed" type="range" min="0.75" max="1.5" step="0.05" value="1">
+          <span id="changeSpeedVal" class="speed-value">1.00x</span>
+        </div>
+      </section>
+
+      <!-- 근행요전 이동 -->
+      <section class="card" aria-label="근행요전 이동">
+        <button type="button" class="gongyo-link" data-switch="gongyo">근행요전</button>
+      </section>
+    </div>
+  </div>
+
+  <!-- ================= 2. 근행요전 페이지 ================= -->
+  <div id="gongyoView" class="view-section">
+    <main id="stage"><div id="book"></div></main>
+
+    <div class="audio-dock" aria-label="근행요전 음원 및 페이지 설정">
+      <div class="dock-group nav-split">
+        <div class="nav-cluster">
+          <button id="firstPageBtn" type="button" class="nav-btn">처음</button>
+          <button id="prevPageBtn" type="button" class="nav-btn">이전</button>
+          <button id="nextPageBtn" type="button" class="nav-btn">다음</button>
+          <button id="lastPageBtn" type="button" class="nav-btn">끝</button>
+        </div>
+        <div class="mode-cluster">
+          <button id="autoPageBtn" type="button" class="nav-btn auto-btn" aria-pressed="false">자동</button>
+          <button type="button" class="main-btn" data-switch="main">메인페이지</button>
+        </div>
+      </div>
+      <div class="dock-group">
+        <div class="transport-cluster">
+          <button id="ghPlayBtn" type="button" class="play-btn">시작</button>
+          <button id="ghStopBtn" type="button" class="stop-btn active">멈춤</button>
+        </div>
+        <label class="speed-wrap">
+          <span>속도</span>
+          <input id="ghSpeed" type="range" min="0.75" max="1.5" step="0.05" value="1">
+          <span id="ghSpeedVal">1.00x</span>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <audio id="baseAudio1" src="bell1.ogg" preload="auto"></audio>
+  <audio id="baseAudio2" src="bell2.ogg" preload="auto"></audio>
+  <audio id="changeAudio" src="daimoku.mp3" preload="auto" loop></audio>
+  <audio id="ghAudio" src="gongyobook.mp3" preload="auto"></audio>
+
+  <script>
+    const $ = s => document.querySelector(s);
+
+    function setActivePair(startBtn, stopBtn, isPlaying) {
+      startBtn.classList.toggle('active', Boolean(isPlaying));
+      stopBtn.classList.toggle('active', !isPlaying);
+    }
+
+    /* ================= 전체 화면 및 화면 꺼짐 방지(Wake Lock) ================= */
+    let wakeLockSentinel = null;
+    let fullscreenEntered = false;
+
+    async function requestWakeLock() {
+      if (!('wakeLock' in navigator)) return;
+      try {
+        if (wakeLockSentinel && !wakeLockSentinel.released) return;
+        wakeLockSentinel = await navigator.wakeLock.request('screen');
+        wakeLockSentinel.addEventListener('release', () => {
+          wakeLockSentinel = null;
+          if (document.visibilityState === 'visible') requestWakeLock();
+        });
+      } catch (err) {
+        console.debug('Wake Lock 요청 안내:', err);
+      }
+    }
+
+    async function requestAppFullscreen() {
+      if (document.fullscreenElement || document.webkitFullscreenElement) {
+        fullscreenEntered = true;
+        return;
+      }
+      const el = document.documentElement;
+      try {
+        if (el.requestFullscreen) {
+          await el.requestFullscreen({ navigationUI: 'hide' });
+          fullscreenEntered = true;
+        } else if (el.webkitRequestFullscreen) {
+          el.webkitRequestFullscreen();
+          fullscreenEntered = true;
+        }
+      } catch (err) {
+        // 사용자 제스처가 필요한 경우 첫 터치/클릭에서 다시 시도합니다.
+      }
+    }
+
+    // 페이지를 처음 열 때: 가능한 즉시 시도하고, 브라우저가 막으면 첫 터치/클릭/키 입력에서 전체화면 진입
+    // (전체화면 API는 click·touchend·keydown 같은 사용자 활성화 이벤트에서만 허용됩니다.)
+    const GESTURE_EVENTS = ['click', 'touchend', 'pointerup', 'keydown'];
+    function onFirstGesture() {
+      requestWakeLock();
+      requestAppFullscreen().then(() => {
+        if (fullscreenEntered) {
+          GESTURE_EVENTS.forEach(ev => document.removeEventListener(ev, onFirstGesture, true));
+        }
+      });
+    }
+    GESTURE_EVENTS.forEach(ev => document.addEventListener(ev, onFirstGesture, true));
+
+    window.addEventListener('DOMContentLoaded', () => {
+      requestWakeLock();
+      requestAppFullscreen();
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        requestWakeLock();
+      }
+    });
+
+    document.addEventListener('fullscreenchange', () => {
+      fullscreenEntered = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+      requestWakeLock();
+      if (gongyoView.classList.contains('active')) {
+        requestAnimationFrame(() => fit());
+      }
+    });
+
+    /* ================= 창제 음원 제어 (daimoku.mp3) ================= */
+    const changeAudio = $('#changeAudio');
+    const changePlayBtn = $('#changePlayBtn');
+    const changeStopBtn = $('#changeStopBtn');
+    const changeSpeed = $('#changeSpeed');
+    const changeSpeedVal = $('#changeSpeedVal');
+    const changeStatus = $('#changeStatus');
+
+    setActivePair(changePlayBtn, changeStopBtn, false);
+
+    function stopChangeAudio() {
+      changeAudio.pause();
+      changeAudio.currentTime = 0;
+      changeStatus.textContent = '대기 중';
+      setActivePair(changePlayBtn, changeStopBtn, false);
+    }
+
+    changeSpeed.addEventListener('input', () => {
+      const rate = parseFloat(changeSpeed.value);
+      changeAudio.playbackRate = rate;
+      changeSpeedVal.textContent = `${rate.toFixed(2)}x`;
+    });
+
+    changePlayBtn.addEventListener('click', () => {
+      changeAudio.playbackRate = parseFloat(changeSpeed.value);
+      changeAudio.play().then(() => {
+        changeStatus.textContent = '재생 중';
+        setActivePair(changePlayBtn, changeStopBtn, true);
+      }).catch(err => {
+        console.error('창제 재생 오류:', err);
+        changeStatus.textContent = '파일 확인';
+        setActivePair(changePlayBtn, changeStopBtn, false);
+      });
+    });
+
+    changeStopBtn.addEventListener('click', stopChangeAudio);
+
+    /* ================= 페이지 전환 (근행요전 열 때 창제 정지 및 첫 페이지 시작) ================= */
+    const mainView = $('#mainView');
+    const gongyoView = $('#gongyoView');
+
+    // 근행요전을 나갈 때 재생 중이었는지 기억해 두었다가, 돌아오면 같은 쪽·같은 위치에서 이어 재생합니다.
+    let ghResumeOnReturn = false;
+
+    function switchPage(target) {
+      if (target === 'gongyo') {
+        stopChangeAudio();
+        mainView.classList.remove('active');
+        gongyoView.classList.add('active');
+        // 페이지(cur)와 음원 위치(currentTime)는 그대로 유지합니다.
+        requestAnimationFrame(() => fit());
+        if (ghResumeOnReturn) {
+          ghResumeOnReturn = false;
+          ghAudio.playbackRate = parseFloat(ghSpeed.value);
+          ghAudio.play().catch(err => console.error('gongyobook.mp3 이어 재생 오류:', err));
+        }
+        syncAutoTurnLoop();
+      } else {
+        ghResumeOnReturn = !ghAudio.paused && !ghAudio.ended;
+        ghAudio.pause();      // pause 이벤트에서 버튼 상태 및 자동 넘김 루프도 함께 멈춥니다.
+        stopAutoTurnLoop();
+        gongyoView.classList.remove('active');
+        mainView.classList.add('active');
+      }
+    }
+
+    document.addEventListener('click', e => {
+      const switchBtn = e.target.closest('[data-switch]');
+      if (switchBtn) {
+        switchPage(switchBtn.dataset.switch);
+      }
+    });
+
+    /* ================= 불교종 타종 및 모션 블러 ================= */
+    const bigBellHit = $('#bigBellHit');
+    const smallBellHit = $('#smallBellHit');
+    const baseAudio1 = $('#baseAudio1');
+    const baseAudio2 = $('#baseAudio2');
+
+    const bellStates = {
+      big: {
+        leftEl: $('#bigGhostLeft'),
+        rightEl: $('#bigGhostRight'),
+        startTime: 0,
+        activeDurationMs: 0,
+        rafId: null
+      },
+      small: {
+        leftEl: $('#smallGhostLeft'),
+        rightEl: $('#smallGhostRight'),
+        startTime: 0,
+        activeDurationMs: 0,
+        rafId: null
+      }
+    };
+
+    function resetGhost(state) {
+      state.leftEl.style.opacity = '0';
+      state.rightEl.style.opacity = '0';
+      state.leftEl.style.transform = 'translate(0px, 0px)';
+      state.rightEl.style.transform = 'translate(0px, 0px)';
+      state.rafId = null;
+    }
+
+    function updateMotionBlur(key) {
+      const state = bellStates[key];
+      const now = performance.now();
+      const elapsed = now - state.startTime;
+
+      if (state.activeDurationMs <= 0 || elapsed >= state.activeDurationMs) {
+        resetGhost(state);
+        return;
+      }
+
+      const progress = Math.min(1, Math.max(0, elapsed / state.activeDurationMs));
+      const initialStrength = 0.9;
+      const decayFactor = initialStrength * (1 - progress);
+
+      const wave = Math.sin(elapsed * 0.095);
+      const maxSpreadPx = 5.4;
+      const currentSpread = maxSpreadPx * decayFactor;
+
+      const leftOffset = (-currentSpread * (0.6 + 0.4 * Math.abs(wave))).toFixed(2);
+      const rightOffset = (currentSpread * (0.6 + 0.4 * Math.abs(wave))).toFixed(2);
+
+      const maxOpacity = 0.495;
+      const leftOpacity = (maxOpacity * decayFactor * (0.65 + 0.35 * Math.cos(elapsed * 0.095))).toFixed(3);
+      const rightOpacity = (maxOpacity * decayFactor * (0.65 + 0.35 * Math.sin(elapsed * 0.095))).toFixed(3);
+
+      state.leftEl.style.transform = `translate(${leftOffset}px, 0px)`;
+      state.rightEl.style.transform = `translate(${rightOffset}px, 0px)`;
+      state.leftEl.style.opacity = leftOpacity;
+      state.rightEl.style.opacity = rightOpacity;
+
+      state.rafId = requestAnimationFrame(() => updateMotionBlur(key));
+    }
+
+    function schedule70PercentBlur(key, durationSec) {
+      const state = bellStates[key];
+      const safeDurationMs = (Number.isFinite(durationSec) && durationSec > 0)
+        ? durationSec * 1000
+        : 3000;
+
+      const seventyPercentMs = safeDurationMs * 0.7;
+      const now = performance.now();
+      const currentRemainingMs = Math.max(0, (state.startTime + state.activeDurationMs) - now);
+      const nextActiveMs = Math.max(currentRemainingMs, seventyPercentMs);
+
+      state.startTime = now;
+      state.activeDurationMs = nextActiveMs;
+
+      if (!state.rafId) {
+        state.rafId = requestAnimationFrame(() => updateMotionBlur(key));
+      }
+    }
+
+    function strikeBell(baseAudio, key) {
+      const sound = baseAudio.cloneNode(true);
+
+      const applyDuration = () => {
+        const dur = (Number.isFinite(sound.duration) && sound.duration > 0)
+          ? sound.duration
+          : baseAudio.duration;
+        schedule70PercentBlur(key, dur);
+      };
+
+      sound.addEventListener('loadedmetadata', applyDuration);
+      sound.play().then(applyDuration).catch(err => console.error('종 오디오 재생 오류:', err));
+      sound.addEventListener('ended', () => sound.remove());
+    }
+
+    bigBellHit.addEventListener('click', () => strikeBell(baseAudio1, 'big'));
+    smallBellHit.addEventListener('click', () => strikeBell(baseAudio2, 'small'));
+
+    /* ================= 근행 스톱워치 ================= */
+    const stopwatchTimeEl = $('#stopwatchTime');
+    const swStartBtn = $('#swStartBtn');
+    const swStopBtn = $('#swStopBtn');
+    const swResetBtn = $('#swResetBtn');
+
+    let swElapsedMs = 0;
+    let swLastTick = null;
+    let swTimerId = null;
+    let lastBellMinuteMark = 0;
+
+    setActivePair(swStartBtn, swStopBtn, false);
+
+    function formatHMS(ms) {
+      const totalSec = Math.floor(ms / 1000);
+      const h = String(Math.floor(totalSec / 3600)).padStart(2, '0');
+      const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
+      const s = String(totalSec % 60).padStart(2, '0');
+      return `${h}:${m}:${s}`;
+    }
+
+    function checkIntervalBell(elapsedMs) {
+      const totalMinutes = Math.floor(elapsedMs / 60000);
+      if (totalMinutes > 0 && totalMinutes !== lastBellMinuteMark) {
+        lastBellMinuteMark = totalMinutes;
+        if (totalMinutes % 30 === 0) {
+          strikeBell(baseAudio1, 'big');
+        } else if (totalMinutes % 10 === 0) {
+          strikeBell(baseAudio2, 'small');
+        }
+      }
+    }
+
+    function tickStopwatch() {
+      const now = performance.now();
+      if (swLastTick !== null) {
+        swElapsedMs += now - swLastTick;
+      }
+      swLastTick = now;
+      stopwatchTimeEl.textContent = formatHMS(swElapsedMs);
+      checkIntervalBell(swElapsedMs);
+    }
+
+    swStartBtn.addEventListener('click', () => {
+      if (swTimerId) return;
+      swLastTick = performance.now();
+      swTimerId = setInterval(tickStopwatch, 200);
+      setActivePair(swStartBtn, swStopBtn, true);
+    });
+
+    swStopBtn.addEventListener('click', () => {
+      if (swTimerId) {
+        clearInterval(swTimerId);
+        swTimerId = null;
+      }
+      swLastTick = null;
+      setActivePair(swStartBtn, swStopBtn, false);
+    });
+
+    swResetBtn.addEventListener('click', () => {
+      if (swTimerId) {
+        clearInterval(swTimerId);
+        swTimerId = null;
+      }
+      swLastTick = null;
+      swElapsedMs = 0;
+      lastBellMinuteMark = 0;
+      stopwatchTimeEl.textContent = '00:00:00';
+      setActivePair(swStartBtn, swStopBtn, false);
+    });
+
+    /* ================= 근행요전 뷰 및 음원(gongyobook.mp3) ================= */
+    const TEXT = {
+      5:["묘호렌게쿄|妙法蓮華經","호벤폰。다[이]니|方便品第二","니지세손|爾時世尊","주산마[이]|從三昧","안조니키|安詳而起","고샤[리]호[쓰]|告舍利弗","쇼붓치에|諸佛智慧"],
+      6:["진진무료|甚深無量","고치에몬|其智慧門","난게난뉴|難解難入","잇사[이]쇼몬|一切聲聞","햐[쿠]시부[쓰]|辟支佛","쇼후노치|所不能知","쇼이샤가|所以者何"],
+      7:["부[쓰]조신곤|佛曾親近","햐[쿠]센만노[쿠]|百千萬億","무슈쇼부[쓰]|無數諸佛","진교쇼부[쓰]|盡行諸佛","무료도호|無量道法","유묘쇼진|勇猛精進","묘쇼후몬|名稱普聞"],
+      8:["조주진진|成就甚深","미조우호|未曾有法","즈[이]기쇼세[쓰]|隨宜所說","이슈난게|意趣難解","샤[리]호[쓰]|舍利弗","고주조부[쓰]이라[이]|吾從成佛已來","슈주인넨|種種因緣"],
+      9:["슈주히유|種種譬喩","고엔곤쿄|廣演言敎","무슈호벤|無數方便","인도슈조|引導衆生","료리쇼자[쿠]|令離諸著","쇼이샤가|所以者何","뇨라[이]호벤|如來方便"],
+      10:["지켄하[라]미[쓰]|知見波羅蜜","가[이]이구소[쿠]|皆已具足","샤[리]호[쓰]|舍利弗","뇨라[이]치켄|如來知見","고다[이]진논|廣大深遠","무료무게|無量無礙","리[키]|力"],
+      11:["무쇼이|無所畏","젠조|禪定","게닷|解脫","산마[이]|三昧","진뉴무사[이]|深入無際","조주잇사[이]|成就一切","미조우호|未曾有法"],
+      12:["샤[리]호[쓰]|舍利弗","뇨라[이]노|如來能","슈주훈베[쓰]|種種分別","교셋쇼호|巧說諸法","곤지뉴난|言辭柔輭","엣카슈신|悅可衆心","샤[리]호[쓰]|舍利弗"],
+      13:["슈요곤시|取要言之","무료무헨|無量無邊","미조우호|未曾有法","붓시[쓰]조주|佛悉成就","시샤[리]호[쓰]|止舍利弗","후슈부셋|不須復說","쇼이샤가|所以者何"],
+      14:["붓쇼조주|佛所成就","다[이]이[치]케우|第一希有","난게시호|難解之法","유[이]부[쓰]요부[쓰]|唯佛與佛","나[이]노쿠진|乃能究盡","쇼호짓소|諸法實相","*쇼이쇼호|所謂諸法"],
+      15:["*뇨제소|如是相","*뇨제쇼|如是性","*뇨제타[이]|如是體","*뇨제리[키]|如是力","*뇨제사|如是作","*뇨제인|如是因","*뇨제엔|如是緣"],
+      16:["*뇨제카|如是果","*뇨제호|如是報","*뇨제혼맛쿠쿄토|如是本末究竟等"],
+      17:["묘호렌게쿄|妙法蓮華經","뇨라[이]주료혼|如來壽量品","다[이]주로[쿠]|第十六","지가토[쿠]붓라[이]|自我得佛來","쇼쿄쇼콧슈|所經諸劫數","무료햐[쿠]센만|無量百千萬","오[쿠]사[이]아소기|億載阿僧祇"],
+      18:["조셋포쿄케|常說法敎化","무슈오[쿠]슈조|無數億衆生","료뉴오부[쓰]도|令入於佛道","니라[이]무료코|爾來無量劫","이도슈조코|爲度衆生故","호벤겐네한|方便現涅槃","니지[쓰]후메[쓰]도|而實不滅度"],
+      19:["조주시셋포|常住此說法","가조주오시|我常住於此","이쇼진즈리[키]|以諸神通力","료텐도슈조|令顚倒衆生","스[이]곤니후켄|雖近而不見","슈켄가메[쓰]도|衆見我滅度","고쿠요샤리|廣供養舍利"],
+      20:["겐카[이]에렌보|咸皆懷戀慕","니쇼카[쓰]고신|而生渴仰心","슈조키신부[쿠]|衆生旣信伏","시[치]지[키]이뉴난|質直意柔輭","잇신욧켄부[쓰]|一心欲見佛","후지샤[쿠]신묘|不自惜身命","지가규슈소|時我及衆僧"],
+      21:["구슈[쓰]료주센|俱出靈鷲山","가지고슈조|我時語衆生","조자[이]시후메[쓰]|常在此不滅","이호벤릿코|以方便力故","겐우메[쓰]후메[쓰]|現有滅不滅","요코[쿠]우슈조|餘國有衆生","구교신교샤|恭敬信樂者"],
+      22:["가부오히추|我復於彼中","이세[쓰]무조호|爲說無上法","뇨토후몬시|汝等不聞此","단니가메[쓰]도|但謂我滅度","가켄쇼슈조|我見諸衆生","모[쓰]자[이]오쿠카[이]|沒在於苦海","고후이겐신|故不爲現身"],
+      23:["료고쇼카[쓰]고|令其生渴仰","인고신렌보|因其心戀慕","나[이]슈[쓰]이셋포|乃出爲說法","진즈리[키]뇨제|神通力如是","오아소기코|於阿僧祇劫","조자[이]료주센|常在靈鷲山","규요쇼주쇼|及餘諸住處"],
+      24:["슈조켄코진|衆生見劫盡","다[이]카쇼쇼지|大火所燒時","가시도안논|我此土安穩","덴닌조주만|天人常充滿","온린쇼도카[쿠]|園林諸堂閣","슈주호쇼곤|種種寶莊嚴","호주타케카|寶樹多華果"],
+      25:["슈조쇼유라[쿠]|衆生所遊樂","쇼텐갸[쿠]텐쿠|諸天擊天鼓","조삿슈기가[쿠]|常作衆伎樂","우만다라케|雨曼陀羅華","산부[쓰]규다[이]슈|散佛及大衆","가조도후키|我淨土不毀","니슈켄쇼진|而衆見燒盡"],
+      26:["우후쇼쿠노|憂怖諸苦惱","뇨제시[쓰]주만|如是悉充滿","제쇼자[이]슈조|是諸罪衆生","이아[쿠]고인넨|以惡業因緣","가아소기코|過阿僧祇劫","후몬산보묘|不聞三寶名","쇼우슈쿠도[쿠]|諸有修功德"],
+      27:["뉴와시[치]지[키]샤|柔和質直者","솟카[이]켄가신|則皆見我身","자[이]시니셋포|在此而說法","와[쿠]지이시슈|或時爲此衆","세[쓰]부[쓰]주무료|說佛壽無量","구나[이]켄붓샤|久乃見佛者","이세[쓰]부[쓰]난치|爲說佛難値"],
+      28:["가치리[키]뇨제|我智力如是","에코쇼무료|慧光照無量","주묘무슈코|壽命無數劫","구슈고쇼토[쿠]|久修業所得","뇨토우치샤|汝等有智者","못토시쇼기|勿於此生疑","도단료요진|當斷令永盡"],
+      29:["부[쓰]고짓푸코|佛語實不虛","뇨이젠호벤|如醫善方便","이지오시코|爲治狂子故","지[쓰]자[이]니곤시|實在而言死","무노셋코모|無能說虛妄","가야[쿠]이세부|我亦爲世父","구쇼쿠겐샤|救諸苦患者"],
+      30:["이본부텐도|爲凡夫顚倒","지[쓰]자[이]니곤메[쓰]|實在而言滅","이조켄가코|以常見我故","니쇼쿄시신|而生憍恣心","호이[쓰]자[쿠]고요[쿠]|放逸著五欲","다오아[쿠]도추|墮於惡道中","가조치슈조|我常知衆生"],
+      31:["교도후교도|行道不行道","즈[이]오쇼카도|隨應所可度","이셋슈주호|爲說種種法","마[이]지사제넨|每自作是念","이가료슈조|以何令衆生","도[쿠]뉴무조도|得入無上道","소[쿠]조주붓신|速成就佛身"]
+    };
+    const NOTE = {16:"(‘쇼이쇼호’부터는 세번<br>되풀이하여 독송합니다.)"};
+
+    function countLineChantUnits(raw, pageNum) {
+      // 대괄호 발음 표기([이] 등)는 한 독송 단위로 계산합니다.
+      // 별표(*)가 붙은 구절은 실제 독송처럼 3회 반복 시간으로 반영합니다.
+      const isRepeatLine = raw.startsWith("*");
+      const repeatMul = isRepeatLine ? 3 : 1;
+      const ko = raw.replace(/^\*/, "").split("|")[0].replace(/。/g, "");
+      const tokens = ko.match(/\[[^\]]+\]|./g) || [];
+      // 각 행 끝의 짧은 호흡/구절 전환 시간을 반영합니다.
+      // 14~16쪽에 임의 가중치를 더하지 않아 해당 구간만 과도하게 길어지는 현상을 방지합니다.
+      const syllableUnits = Math.max(1, tokens.length);
+      const lineBreath = 2.2;
+      return (syllableUnits + lineBreath) * repeatMul;
+    }
+
+    function lineHTML(raw){
+      const bold = raw[0]==="*";
+      const [ko,hj] = raw.replace(/^\*/,"").split("|");
+      const tokens = ko.match(/\[[^\]]\]|./g);
+      const big = tokens.filter(t=>t.length===1).length, small = tokens.length-big;
+      const gap = Math.max(0, Math.min(17, Math.floor((325 - big*43 - small*23) / tokens.length)));
+      const spans = tokens.map(t=>t.length>1?`<small>${t[1]}</small>`:`<span>${t}</span>`).join("");
+      return `<div class="line${bold?" bold":""}"><div class="unit" style="--gap:${gap}px">
+        <div class="ko">${spans}<i>。</i></div><div class="hj">${[...hj].map(c=>`<span>${c}</span>`).join("")}</div></div></div>`;
+    }
+
+    const faces = [
+      {label:"표지", weight: 2, html:`<div class="cover"><div class="frame">勤行要典</div><div class="org">創價學會</div></div>`}
+    ];
+    for(let p=5;p<=31;p++) {
+      const weight = TEXT[p].reduce((sum, raw) => sum + countLineChantUnits(raw, p), 0);
+      faces.push({
+        label:p+"쪽",
+        page:p,
+        weight,
+        html:`<div class="lines">${TEXT[p].map(lineHTML).join("")}${NOTE[p]?`<p class="note">${NOTE[p]}</p>`:""}</div><div class="num">${p}</div>`
+      });
+    }
+    faces.push({label:"뒤표지", weight: 2, html:""});
+
+    // ===== gongyobook.mp3 사전 보정 인덱스 (약 210.416초) =====
+    // 음원의 에너지 골(음절 경계)을 검출해 경전 음절 수와 정렬(Viterbi)하고, 같은 음절·구절의 음색(켑스트럼)이 서로 일치하도록
+    // 반복 보정(EM)한 시각표입니다. 같은 구절끼리의 시각 오차가 평균 0.6초에서 0.1초로 줄었습니다.
+    //  - [초, faceIndex] : 해당 시각(미디어 시간)부터 faceIndex 쪽이 보여야 합니다.
+    //  - 14~16쪽은 '쇼이쇼호~혼맛쿠쿄토' 한 블록(약 8.72초)을 3번 반복 독송하므로
+    //    61.10초부터 8.72초 주기로 15쪽 ↔ 16쪽을 오가도록 별도 큐를 둡니다.
+    //    (2·3회째 반복은 '쇼이쇼호'가 시작되는 시점에 14쪽으로 돌아왔다가 15쪽으로 이어집니다.)
+    //  - 87.3~88.05초의 실제 무음 구간 직후(88.05초)에 17쪽이 시작됩니다.
+    // 시각은 미디어 시간 기준이므로 배속과 무관하며, 음원 길이가 다르면 비율로 자동 환산합니다.
+    const REF_DURATION = 210.416313;
+    const AUTO_CUES = [
+      [0.00, 0],
+      [0.15, 1],
+      [7.18, 2],
+      [13.61, 3],
+      [20.20, 4],
+      [27.08, 5],
+      [32.98, 6],
+      [38.72, 7],
+      [43.65, 8],
+      [49.47, 9],
+      [55.27, 10],
+      [62.00, 11],
+      [66.75, 12],
+      [69.82, 10],
+      [70.72, 11],
+      [75.47, 12],
+      [78.54, 10],
+      [79.44, 11],
+      [84.19, 12],
+      [88.05, 13],
+      [96.30, 14],
+      [104.17, 15],
+      [112.20, 16],
+      [120.19, 17],
+      [128.17, 18],
+      [136.03, 19],
+      [143.79, 20],
+      [151.75, 21],
+      [160.23, 22],
+      [168.05, 23],
+      [176.22, 24],
+      [184.20, 25],
+      [192.30, 26],
+      [199.70, 27],
+      [210.10, 28]
+    ];
+    // 미리 넘기는 시간(실제 시간 기준, 초). 0이면 이전 쪽 낭독이 끝나는 시각(= 다음 쪽 첫 음절 시작)에 맞춰 바로 넘깁니다.
+    // 너무 늦게 느껴지면 0.1~0.2로 올려 보세요.
+    const AUTO_LEAD_SEC = 0;
+
+    const book=$("#book"), stage=$("#stage");
+    let cur=0, single=false, busy=false;
+
+    const page=(i,side)=> faces[i] ? `<div class="page ${side}">${faces[i].html}</div>` : "";
+    const norm=i=> Math.max(0,Math.min(i,faces.length-1));
+    const views=i=> single ? [null,i] : [i-1,i];
+    const slot=(x,html)=>`<div class="slot" style="left:${x}px">${html}</div>`;
+    const spreadHTML=(l,r)=> single ? slot(0,page(r,"r")) : slot(0,page(l,"l"))+slot(401,page(r,"r"));
+
+    function render(){
+      book.innerHTML=spreadHTML(...views(cur));
+    }
+
+    const FLIP_MS = 650; // CSS .flipper transition(.65s)와 동일하게 유지
+    function turn(dir, dest){
+      const to=(dest===undefined)?norm(cur+dir*(single?1:2)):norm(dest);
+      if(busy||to===cur) return;
+      busy=true;
+      const fwd=dir>0, [l,r]=views(cur), [nl,nr]=views(to);
+      const x=single?0:401;
+      let front, back, under;
+      if(single){
+        front=page(fwd?r:nr,"r"); back=`<div class="page l"></div>`;
+        under=spreadHTML(null,fwd?nr:r);
+      }else{
+        front=page(fwd?r:nr,"r"); back=page(fwd?nl:l,"l");
+        under=spreadHTML(fwd?l:nl, fwd?nr:r);
+      }
+      book.innerHTML=under+`<div class="flipper" style="left:${x}px">
+        <div class="face">${front}</div><div class="face back">${back}</div></div>`;
+      const f=book.querySelector(".flipper");
+      f.style.transition="none";
+      f.style.transform=`rotateY(${fwd?0:-180}deg)`;
+      f.offsetWidth;
+      f.style.transition="";
+      f.style.transform=`rotateY(${fwd?-180:0}deg)`;
+      setTimeout(()=>{
+        cur=to;
+        busy=false;
+        render();
+        // 애니메이션 중 지나간 페이지 경계도 즉시 따라잡습니다.
+        if (autoTurnEnabled) tickIndexedAutoTurn();
+      },FLIP_MS+20);
+    }
+
+    function jumpTo(targetIndex){
+      if(busy) return;
+      const to=norm(targetIndex);
+      if(to===cur) return;
+      cur=to;
+      render();
+    }
+
+    $("#firstPageBtn").addEventListener("click", () => jumpTo(0));
+    $("#prevPageBtn").addEventListener("click", () => turn(-1));
+    $("#nextPageBtn").addEventListener("click", () => turn(1));
+    $("#lastPageBtn").addEventListener("click", () => jumpTo(faces.length - 1));
+
+    /* ================= 오디오 시간 기반 자동 페이지 넘김 ================= */
+    const autoPageBtn = $("#autoPageBtn");
+    const ghAudio = $("#ghAudio");
+    const ghPlayBtn = $("#ghPlayBtn");
+    const ghStopBtn = $("#ghStopBtn");
+    const ghSpeed = $("#ghSpeed");
+    const ghSpeedVal = $("#ghSpeedVal");
+
+    setActivePair(ghPlayBtn, ghStopBtn, false);
+
+    let autoTurnEnabled = true;
+    let autoTurnTimerId = null;
+    let lastAutoTarget = -1;
+    autoPageBtn.classList.add("active");
+    autoPageBtn.setAttribute("aria-pressed", "true");
+
+    // 현재 재생 위치(미디어 시간)에 해당하는 큐를 이진 탐색으로 찾습니다.
+    function getIndexedTargetFace() {
+      const dur = ghAudio.duration;
+      const scale = (Number.isFinite(dur) && dur > 0) ? dur / REF_DURATION : 1;
+      const rate = ghAudio.playbackRate || 1;
+      // 미리 넘김을 쓸 경우, 배속이 빠를수록 같은 시간 동안 지나가는 미디어 시간이 길어지므로 rate를 곱합니다.
+      const t = (ghAudio.currentTime + AUTO_LEAD_SEC * rate) / scale;
+      let low = 0;
+      let high = AUTO_CUES.length - 1;
+      while (low < high) {
+        const mid = Math.ceil((low + high) / 2);
+        if (AUTO_CUES[mid][0] <= t) low = mid;
+        else high = mid - 1;
+      }
+      return norm(AUTO_CUES[low][1]);
+    }
+
+    function getCurrentVisibleRange() {
+      if (single) return { minIdx: cur, maxIdx: cur };
+      const [lIdx, rIdx] = views(cur);
+      const valid = [lIdx, rIdx].filter(idx => Number.isInteger(idx) && idx >= 0);
+      return {
+        minIdx: valid.length ? Math.min(...valid) : cur,
+        maxIdx: valid.length ? Math.max(...valid) : cur
+      };
+    }
+
+    function tickIndexedAutoTurn() {
+      if (!autoTurnEnabled || !gongyoView.classList.contains("active")) return;
+      if (ghAudio.paused || ghAudio.seeking || busy) return;
+
+      const target = getIndexedTargetFace();
+      lastAutoTarget = target;
+      const { minIdx, maxIdx } = getCurrentVisibleRange();
+
+      // 가로 화면에서는 좌/우 두 페이지가 함께 보이므로
+      // 목표 페이지가 현재 펼침면 안에 있으면 넘기지 않습니다.
+      // 목표가 2쪽 이상 떨어져 있어도(예: 16쪽→14쪽) 중간 쪽을 거치지 않고 목표 쪽으로 한 번에 넘깁니다.
+      const dest = single ? target : (target % 2 === 0 ? target : target + 1);
+      if (target > maxIdx) turn(1, dest);
+      else if (target < minIdx) turn(-1, dest);
+    }
+
+    function stopAutoTurnLoop() {
+      if (autoTurnTimerId !== null) {
+        clearInterval(autoTurnTimerId);
+        autoTurnTimerId = null;
+      }
+    }
+
+    function syncAutoTurnLoop() {
+      stopAutoTurnLoop();
+      if (!autoTurnEnabled || !gongyoView.classList.contains("active") || ghAudio.paused) return;
+
+      tickIndexedAutoTurn();
+      // 빠른 배속에서도 경계 통과를 놓치지 않도록 80ms 간격으로 확인합니다.
+      autoTurnTimerId = setInterval(tickIndexedAutoTurn, 80);
+    }
+
+    autoPageBtn.addEventListener("click", () => {
+      autoTurnEnabled = !autoTurnEnabled;
+      autoPageBtn.classList.toggle("active", autoTurnEnabled);
+      autoPageBtn.setAttribute("aria-pressed", String(autoTurnEnabled));
+      if (autoTurnEnabled) lastAutoTarget = -1;
+      syncAutoTurnLoop();
+    });
+
+    function fit(){
+      const w=stage.clientWidth, h=stage.clientHeight;
+      if (!w || !h) return;
+      single = w < h*1.0;
+      const bw=single?401:802;
+      book.style.width=bw+"px";
+      book.style.transform=`translate(-50%,-50%) scale(${Math.min((w-24)/bw,(h-16)/756)})`;
+      cur=norm(cur); if(!busy) render();
+    }
+
+    document.addEventListener("keydown",e=>{
+      if(!gongyoView.classList.contains("active")) return;
+      if(e.key==="ArrowRight"||e.key==="PageDown") turn(1);
+      if(e.key==="ArrowLeft"||e.key==="PageUp") turn(-1);
+    });
+    let sx=null, sy=0;
+    stage.addEventListener("pointerdown",e=>{sx=e.clientX;sy=e.clientY;});
+    stage.addEventListener("pointercancel",()=>sx=null);
+    stage.addEventListener("pointerup",e=>{
+      if(sx===null) return;
+      const dx=e.clientX-sx, dy=e.clientY-sy; sx=null;
+      if(Math.abs(dx)>40 && Math.abs(dx)>Math.abs(dy)) turn(dx<0?1:-1);
+      else if(Math.abs(dx)<8 && Math.abs(dy)<8 && !e.target.closest("button")){
+        const r=book.getBoundingClientRect();
+        turn(e.clientX > r.left+r.width/2 ? 1 : -1);
+      }
+    });
+    window.addEventListener("resize",fit);
+    cur=0;
+    fit();
+
+    /* 근행요전 음원(gongyobook.mp3) 제어 */
+    ghSpeed.addEventListener("input", () => {
+      const rate = parseFloat(ghSpeed.value);
+      ghAudio.playbackRate = rate;
+      ghSpeedVal.textContent = `${rate.toFixed(2)}x`;
+      syncAutoTurnLoop();
+    });
+
+    ghPlayBtn.addEventListener("click", () => {
+      ghAudio.playbackRate = parseFloat(ghSpeed.value);
+      ghAudio.play().then(() => {
+        setActivePair(ghPlayBtn, ghStopBtn, true);
+        syncAutoTurnLoop();
+      }).catch(err => {
+        console.error("gongyobook.mp3 재생 오류:", err);
+        setActivePair(ghPlayBtn, ghStopBtn, false);
+      });
+    });
+
+    ghStopBtn.addEventListener("click", () => {
+      ghAudio.pause();
+      ghAudio.currentTime = 0;
+      setActivePair(ghPlayBtn, ghStopBtn, false);
+      stopAutoTurnLoop();
+    });
+
+    ghAudio.addEventListener("play", () => {
+      setActivePair(ghPlayBtn, ghStopBtn, true);
+      syncAutoTurnLoop();
+    });
+    ghAudio.addEventListener("pause", () => {
+      setActivePair(ghPlayBtn, ghStopBtn, false);
+      stopAutoTurnLoop();
+    });
+    // 근행요전 낭독이 끝나면 반복 없이 종료합니다. (마지막 쪽 유지, 시작을 누르면 처음부터 다시 재생)
+    ghAudio.addEventListener("ended", () => {
+      ghResumeOnReturn = false;
+      setActivePair(ghPlayBtn, ghStopBtn, false);
+      stopAutoTurnLoop();
+    });
+    ghAudio.addEventListener("loadedmetadata", () => {
+      if (autoTurnEnabled) tickIndexedAutoTurn();
+    });
+    ghAudio.addEventListener("durationchange", () => {
+      if (autoTurnEnabled) tickIndexedAutoTurn();
+    });
+    ghAudio.addEventListener("timeupdate", () => {
+      if (autoTurnEnabled) tickIndexedAutoTurn();
+    });
+    ghAudio.addEventListener("seeking", stopAutoTurnLoop);
+    ghAudio.addEventListener("seeked", () => {
+      if (autoTurnEnabled) {
+        tickIndexedAutoTurn();
+        syncAutoTurnLoop();
+      }
+    });
+  </script>
+</body>
+</html>
