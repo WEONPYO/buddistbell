@@ -6,7 +6,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#181310">
-<title>SGI 불교종 · 창제 · 근행요전</title>
+<title>SGI 불교종 · 창제 · 근행요전 · 기원문</title>
 <style>
   :root {
     --bg-dark: #181310;
@@ -220,7 +220,7 @@
     align-items: center;
     justify-content: center;
     width: 100%;
-    padding: 9px 12px;
+    padding: 8px 12px;
     border-radius: 10px;
     background: linear-gradient(135deg, #4b3822, #2d2114);
     border: 1px solid var(--gold-dim);
@@ -228,10 +228,12 @@
     font-size: 13.5px;
     font-weight: 800;
     cursor: pointer;
+    touch-action: manipulation;
   }
 
-  /* ================= 2. 근행요전 페이지 ================= */
-  #gongyoView {
+  /* ================= 2. 근행요전 페이지 & 3. 기원문 페이지 공통 ================= */
+  #gongyoView,
+  #prayerView {
     flex-direction: column;
     background: #3b332c;
     color: #f3ece0;
@@ -239,7 +241,8 @@
     overflow: hidden;
   }
 
-  #stage {
+  #stage,
+  #prayerStage {
     flex: 1;
     min-height: 0;
     position: relative;
@@ -248,7 +251,8 @@
     user-select: none;
   }
 
-  #book {
+  #book,
+  #prayerBook {
     position: absolute;
     left: 50%;
     top: 50%;
@@ -405,6 +409,134 @@
     writing-mode: vertical-rl;
     font-size: 38px;
     letter-spacing: .2em;
+  }
+
+  /* 기원문 페이지 레이아웃 (401x756 비율 유지) */
+  .prayer-wrap {
+    position: absolute;
+    left: 38px;
+    right: 38px;
+    top: 46px;
+    bottom: 76px;
+    display: flex;
+    flex-direction: column;
+    font-family: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+    word-break: keep-all;
+  }
+
+  .p-title {
+    text-align: center;
+    font-size: 27px;
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: -0.02em;
+    margin-bottom: 34px;
+    color: #111;
+  }
+
+  .p-sec {
+    font-size: 23px;
+    font-weight: 700;
+    line-height: 1.4;
+    margin: 8px 0 26px;
+    text-align: center;
+    letter-spacing: -0.02em;
+    color: #111;
+  }
+
+  .p-body {
+    font-size: 22.5px;
+    font-weight: 500;
+    line-height: 1.58;
+    letter-spacing: -0.025em;
+    margin-bottom: 24px;
+    color: #151515;
+  }
+
+  .p-guide {
+    font-size: 20.5px;
+    font-weight: 300;
+    line-height: 1.55;
+    letter-spacing: -0.02em;
+    margin-bottom: 22px;
+    color: #222;
+  }
+
+  .p-act {
+    font-size: 22.5px;
+    font-weight: 500;
+    line-height: 1.62;
+    letter-spacing: -0.025em;
+    margin-bottom: 20px;
+    color: #151515;
+  }
+
+  .hanja-inline {
+    font-family: "Nanum Myeongjo", "AppleMyungjo", "Batang", "Noto Serif KR", serif;
+    font-weight: 400;
+    font-size: 0.95em;
+  }
+
+  .p35 .prayer-wrap {
+    left: 36px;
+    right: 36px;
+    top: 36px;
+    bottom: 72px;
+    justify-content: space-between;
+  }
+
+  .p35 .p-title {
+    font-size: 24.5px;
+    line-height: 1.28;
+    margin-bottom: 6px;
+  }
+
+  .p35 .p-body {
+    font-size: 20.5px;
+    line-height: 1.42;
+    margin-bottom: 2px;
+  }
+
+  .p35 .p-guide {
+    font-size: 18.5px;
+    line-height: 1.38;
+    margin-bottom: 0;
+  }
+
+  .p35 .p-block {
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* 기원문 우측 하단 원형 큰종 팝업 버튼 */
+  .floating-bell-btn {
+    position: absolute;
+    right: max(16px, env(safe-area-inset-right));
+    bottom: 16px;
+    z-index: 20;
+    width: 116px;
+    height: 116px;
+    border-radius: 50%;
+    padding: 4px;
+    overflow: hidden;
+    background: radial-gradient(circle at 35% 30%, #3d2d1e, #18110c);
+    border: 2.5px solid var(--gold);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.65), 0 0 0 2px rgba(24, 19, 16, 0.75);
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: transform .12s ease, box-shadow .18s ease;
+  }
+
+  .floating-bell-btn:active {
+    transform: scale(0.93);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.7), 0 0 18px rgba(224, 184, 104, 0.55);
+  }
+
+  .floating-bell-btn svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    pointer-events: none;
   }
 
   .audio-dock {
@@ -613,9 +745,10 @@
         </div>
       </section>
 
-      <!-- 근행요전 이동 -->
-      <section class="card" aria-label="근행요전 이동">
+      <!-- 근행요전 및 기원문 이동 -->
+      <section class="card" aria-label="근행요전 및 기원문 이동">
         <button type="button" class="gongyo-link" data-switch="gongyo">근행요전</button>
+        <button type="button" class="gongyo-link" data-switch="prayer">기원문</button>
       </section>
     </div>
   </div>
@@ -647,6 +780,36 @@
           <input id="ghSpeed" type="range" min="0.75" max="1.5" step="0.05" value="1">
           <span id="ghSpeedVal">1.00x</span>
         </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 3. 기원문 페이지 ================= -->
+  <div id="prayerView" class="view-section">
+    <main id="prayerStage">
+      <div id="prayerBook"></div>
+
+      <!-- 우측 하단 원형 큰종 팝업 버튼 -->
+      <button id="prayerBellBtn" type="button" class="floating-bell-btn" aria-label="큰종 치기" title="큰종 치기">
+        <svg viewBox="20 355 520 410" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+          <image href="buddistbell.png" width="1000" height="1143" preserveAspectRatio="none" />
+          <image id="popupBigGhostLeft" href="buddistbell.png" width="1000" height="1143" preserveAspectRatio="none" class="ghost-layer" />
+          <image id="popupBigGhostRight" href="buddistbell.png" width="1000" height="1143" preserveAspectRatio="none" class="ghost-layer" />
+        </svg>
+      </button>
+    </main>
+
+    <div class="audio-dock" aria-label="기원문 페이지 이동 및 설정">
+      <div class="dock-group nav-split">
+        <div class="nav-cluster">
+          <button id="prayerFirstBtn" type="button" class="nav-btn">처음</button>
+          <button id="prayerPrevBtn" type="button" class="nav-btn">이전</button>
+          <button id="prayerNextBtn" type="button" class="nav-btn">다음</button>
+          <button id="prayerLastBtn" type="button" class="nav-btn">끝</button>
+        </div>
+        <div class="mode-cluster">
+          <button type="button" class="main-btn" data-switch="main">메인페이지</button>
+        </div>
       </div>
     </div>
   </div>
@@ -701,8 +864,6 @@
       }
     }
 
-    // 페이지를 처음 열 때: 가능한 즉시 시도하고, 브라우저가 막으면 첫 터치/클릭/키 입력에서 전체화면 진입
-    // (전체화면 API는 click·touchend·keydown 같은 사용자 활성화 이벤트에서만 허용됩니다.)
     const GESTURE_EVENTS = ['click', 'touchend', 'pointerup', 'keydown'];
     function onFirstGesture() {
       requestWakeLock();
@@ -730,6 +891,8 @@
       requestWakeLock();
       if (gongyoView.classList.contains('active')) {
         requestAnimationFrame(() => fit());
+      } else if (prayerView.classList.contains('active')) {
+        requestAnimationFrame(() => fitPrayer());
       }
     });
 
@@ -770,19 +933,25 @@
 
     changeStopBtn.addEventListener('click', stopChangeAudio);
 
-    /* ================= 페이지 전환 (근행요전 열 때 창제 정지 및 첫 페이지 시작) ================= */
+    /* ================= 페이지 전환 ================= */
     const mainView = $('#mainView');
     const gongyoView = $('#gongyoView');
+    const prayerView = $('#prayerView');
 
-    // 근행요전을 나갈 때 재생 중이었는지 기억해 두었다가, 돌아오면 같은 쪽·같은 위치에서 이어 재생합니다.
     let ghResumeOnReturn = false;
+
+    function pauseGongyoIfPlaying() {
+      ghResumeOnReturn = !ghAudio.paused && !ghAudio.ended;
+      ghAudio.pause();
+      stopAutoTurnLoop();
+    }
 
     function switchPage(target) {
       if (target === 'gongyo') {
         stopChangeAudio();
         mainView.classList.remove('active');
+        prayerView.classList.remove('active');
         gongyoView.classList.add('active');
-        // 페이지(cur)와 음원 위치(currentTime)는 그대로 유지합니다.
         requestAnimationFrame(() => fit());
         if (ghResumeOnReturn) {
           ghResumeOnReturn = false;
@@ -790,11 +959,17 @@
           ghAudio.play().catch(err => console.error('gongyobook.mp3 이어 재생 오류:', err));
         }
         syncAutoTurnLoop();
-      } else {
-        ghResumeOnReturn = !ghAudio.paused && !ghAudio.ended;
-        ghAudio.pause();      // pause 이벤트에서 버튼 상태 및 자동 넘김 루프도 함께 멈춥니다.
-        stopAutoTurnLoop();
+      } else if (target === 'prayer') {
+        stopChangeAudio();
+        pauseGongyoIfPlaying();
+        mainView.classList.remove('active');
         gongyoView.classList.remove('active');
+        prayerView.classList.add('active');
+        requestAnimationFrame(() => fitPrayer());
+      } else {
+        pauseGongyoIfPlaying();
+        gongyoView.classList.remove('active');
+        prayerView.classList.remove('active');
         mainView.classList.add('active');
       }
     }
@@ -809,20 +984,21 @@
     /* ================= 불교종 타종 및 모션 블러 ================= */
     const bigBellHit = $('#bigBellHit');
     const smallBellHit = $('#smallBellHit');
+    const prayerBellBtn = $('#prayerBellBtn');
     const baseAudio1 = $('#baseAudio1');
     const baseAudio2 = $('#baseAudio2');
 
     const bellStates = {
       big: {
-        leftEl: $('#bigGhostLeft'),
-        rightEl: $('#bigGhostRight'),
+        leftEls: [$('#bigGhostLeft'), $('#popupBigGhostLeft')],
+        rightEls: [$('#bigGhostRight'), $('#popupBigGhostRight')],
         startTime: 0,
         activeDurationMs: 0,
         rafId: null
       },
       small: {
-        leftEl: $('#smallGhostLeft'),
-        rightEl: $('#smallGhostRight'),
+        leftEls: [$('#smallGhostLeft')],
+        rightEls: [$('#smallGhostRight')],
         startTime: 0,
         activeDurationMs: 0,
         rafId: null
@@ -830,10 +1006,16 @@
     };
 
     function resetGhost(state) {
-      state.leftEl.style.opacity = '0';
-      state.rightEl.style.opacity = '0';
-      state.leftEl.style.transform = 'translate(0px, 0px)';
-      state.rightEl.style.transform = 'translate(0px, 0px)';
+      state.leftEls.forEach(el => {
+        if (!el) return;
+        el.style.opacity = '0';
+        el.style.transform = 'translate(0px, 0px)';
+      });
+      state.rightEls.forEach(el => {
+        if (!el) return;
+        el.style.opacity = '0';
+        el.style.transform = 'translate(0px, 0px)';
+      });
       state.rafId = null;
     }
 
@@ -862,10 +1044,16 @@
       const leftOpacity = (maxOpacity * decayFactor * (0.65 + 0.35 * Math.cos(elapsed * 0.095))).toFixed(3);
       const rightOpacity = (maxOpacity * decayFactor * (0.65 + 0.35 * Math.sin(elapsed * 0.095))).toFixed(3);
 
-      state.leftEl.style.transform = `translate(${leftOffset}px, 0px)`;
-      state.rightEl.style.transform = `translate(${rightOffset}px, 0px)`;
-      state.leftEl.style.opacity = leftOpacity;
-      state.rightEl.style.opacity = rightOpacity;
+      state.leftEls.forEach(el => {
+        if (!el) return;
+        el.style.transform = `translate(${leftOffset}px, 0px)`;
+        el.style.opacity = leftOpacity;
+      });
+      state.rightEls.forEach(el => {
+        if (!el) return;
+        el.style.transform = `translate(${rightOffset}px, 0px)`;
+        el.style.opacity = rightOpacity;
+      });
 
       state.rafId = requestAnimationFrame(() => updateMotionBlur(key));
     }
@@ -906,6 +1094,7 @@
 
     bigBellHit.addEventListener('click', () => strikeBell(baseAudio1, 'big'));
     smallBellHit.addEventListener('click', () => strikeBell(baseAudio2, 'small'));
+    prayerBellBtn.addEventListener('click', () => strikeBell(baseAudio1, 'big'));
 
     /* ================= 근행 스톱워치 ================= */
     const stopwatchTimeEl = $('#stopwatchTime');
@@ -1010,15 +1199,11 @@
     };
     const NOTE = {16:"(‘쇼이쇼호’부터는 세번<br>되풀이하여 독송합니다.)"};
 
-    function countLineChantUnits(raw, pageNum) {
-      // 대괄호 발음 표기([이] 등)는 한 독송 단위로 계산합니다.
-      // 별표(*)가 붙은 구절은 실제 독송처럼 3회 반복 시간으로 반영합니다.
+    function countLineChantUnits(raw) {
       const isRepeatLine = raw.startsWith("*");
       const repeatMul = isRepeatLine ? 3 : 1;
       const ko = raw.replace(/^\*/, "").split("|")[0].replace(/。/g, "");
       const tokens = ko.match(/\[[^\]]+\]|./g) || [];
-      // 각 행 끝의 짧은 호흡/구절 전환 시간을 반영합니다.
-      // 14~16쪽에 임의 가중치를 더하지 않아 해당 구간만 과도하게 길어지는 현상을 방지합니다.
       const syllableUnits = Math.max(1, tokens.length);
       const lineBreath = 2.2;
       return (syllableUnits + lineBreath) * repeatMul;
@@ -1039,7 +1224,7 @@
       {label:"표지", weight: 2, html:`<div class="cover"><div class="frame">勤行要典</div><div class="org">創價學會</div></div>`}
     ];
     for(let p=5;p<=31;p++) {
-      const weight = TEXT[p].reduce((sum, raw) => sum + countLineChantUnits(raw, p), 0);
+      const weight = TEXT[p].reduce((sum, raw) => sum + countLineChantUnits(raw), 0);
       faces.push({
         label:p+"쪽",
         page:p,
@@ -1049,15 +1234,6 @@
     }
     faces.push({label:"뒤표지", weight: 2, html:""});
 
-    // ===== gongyobook.mp3 사전 보정 인덱스 (약 210.416초) =====
-    // 음원의 에너지 골(음절 경계)을 검출해 경전 음절 수와 정렬(Viterbi)하고, 같은 음절·구절의 음색(켑스트럼)이 서로 일치하도록
-    // 반복 보정(EM)한 시각표입니다. 같은 구절끼리의 시각 오차가 평균 0.6초에서 0.1초로 줄었습니다.
-    //  - [초, faceIndex] : 해당 시각(미디어 시간)부터 faceIndex 쪽이 보여야 합니다.
-    //  - 14~16쪽은 '쇼이쇼호~혼맛쿠쿄토' 한 블록(약 8.72초)을 3번 반복 독송하므로
-    //    61.10초부터 8.72초 주기로 15쪽 ↔ 16쪽을 오가도록 별도 큐를 둡니다.
-    //    (2·3회째 반복은 '쇼이쇼호'가 시작되는 시점에 14쪽으로 돌아왔다가 15쪽으로 이어집니다.)
-    //  - 87.3~88.05초의 실제 무음 구간 직후(88.05초)에 17쪽이 시작됩니다.
-    // 시각은 미디어 시간 기준이므로 배속과 무관하며, 음원 길이가 다르면 비율로 자동 환산합니다.
     const REF_DURATION = 210.416313;
     const AUTO_CUES = [
       [0.00, 0],
@@ -1096,8 +1272,6 @@
       [199.70, 27],
       [210.10, 28]
     ];
-    // 미리 넘기는 시간(실제 시간 기준, 초). 0이면 이전 쪽 낭독이 끝나는 시각(= 다음 쪽 첫 음절 시작)에 맞춰 바로 넘깁니다.
-    // 너무 늦게 느껴지면 0.1~0.2로 올려 보세요.
     const AUTO_LEAD_SEC = 0;
 
     const book=$("#book"), stage=$("#stage");
@@ -1113,7 +1287,7 @@
       book.innerHTML=spreadHTML(...views(cur));
     }
 
-    const FLIP_MS = 650; // CSS .flipper transition(.65s)와 동일하게 유지
+    const FLIP_MS = 650;
     function turn(dir, dest){
       const to=(dest===undefined)?norm(cur+dir*(single?1:2)):norm(dest);
       if(busy||to===cur) return;
@@ -1140,7 +1314,6 @@
         cur=to;
         busy=false;
         render();
-        // 애니메이션 중 지나간 페이지 경계도 즉시 따라잡습니다.
         if (autoTurnEnabled) tickIndexedAutoTurn();
       },FLIP_MS+20);
     }
@@ -1158,7 +1331,6 @@
     $("#nextPageBtn").addEventListener("click", () => turn(1));
     $("#lastPageBtn").addEventListener("click", () => jumpTo(faces.length - 1));
 
-    /* ================= 오디오 시간 기반 자동 페이지 넘김 ================= */
     const autoPageBtn = $("#autoPageBtn");
     const ghAudio = $("#ghAudio");
     const ghPlayBtn = $("#ghPlayBtn");
@@ -1170,16 +1342,13 @@
 
     let autoTurnEnabled = true;
     let autoTurnTimerId = null;
-    let lastAutoTarget = -1;
     autoPageBtn.classList.add("active");
     autoPageBtn.setAttribute("aria-pressed", "true");
 
-    // 현재 재생 위치(미디어 시간)에 해당하는 큐를 이진 탐색으로 찾습니다.
     function getIndexedTargetFace() {
       const dur = ghAudio.duration;
       const scale = (Number.isFinite(dur) && dur > 0) ? dur / REF_DURATION : 1;
       const rate = ghAudio.playbackRate || 1;
-      // 미리 넘김을 쓸 경우, 배속이 빠를수록 같은 시간 동안 지나가는 미디어 시간이 길어지므로 rate를 곱합니다.
       const t = (ghAudio.currentTime + AUTO_LEAD_SEC * rate) / scale;
       let low = 0;
       let high = AUTO_CUES.length - 1;
@@ -1206,12 +1375,8 @@
       if (ghAudio.paused || ghAudio.seeking || busy) return;
 
       const target = getIndexedTargetFace();
-      lastAutoTarget = target;
       const { minIdx, maxIdx } = getCurrentVisibleRange();
 
-      // 가로 화면에서는 좌/우 두 페이지가 함께 보이므로
-      // 목표 페이지가 현재 펼침면 안에 있으면 넘기지 않습니다.
-      // 목표가 2쪽 이상 떨어져 있어도(예: 16쪽→14쪽) 중간 쪽을 거치지 않고 목표 쪽으로 한 번에 넘깁니다.
       const dest = single ? target : (target % 2 === 0 ? target : target + 1);
       if (target > maxIdx) turn(1, dest);
       else if (target < minIdx) turn(-1, dest);
@@ -1229,7 +1394,6 @@
       if (!autoTurnEnabled || !gongyoView.classList.contains("active") || ghAudio.paused) return;
 
       tickIndexedAutoTurn();
-      // 빠른 배속에서도 경계 통과를 놓치지 않도록 80ms 간격으로 확인합니다.
       autoTurnTimerId = setInterval(tickIndexedAutoTurn, 80);
     }
 
@@ -1237,7 +1401,6 @@
       autoTurnEnabled = !autoTurnEnabled;
       autoPageBtn.classList.toggle("active", autoTurnEnabled);
       autoPageBtn.setAttribute("aria-pressed", String(autoTurnEnabled));
-      if (autoTurnEnabled) lastAutoTarget = -1;
       syncAutoTurnLoop();
     });
 
@@ -1252,10 +1415,15 @@
     }
 
     document.addEventListener("keydown",e=>{
-      if(!gongyoView.classList.contains("active")) return;
-      if(e.key==="ArrowRight"||e.key==="PageDown") turn(1);
-      if(e.key==="ArrowLeft"||e.key==="PageUp") turn(-1);
+      if(gongyoView.classList.contains("active")){
+        if(e.key==="ArrowRight"||e.key==="PageDown") turn(1);
+        if(e.key==="ArrowLeft"||e.key==="PageUp") turn(-1);
+      } else if(prayerView.classList.contains("active")){
+        if(e.key==="ArrowRight"||e.key==="PageDown") turnPrayer(1);
+        if(e.key==="ArrowLeft"||e.key==="PageUp") turnPrayer(-1);
+      }
     });
+
     let sx=null, sy=0;
     stage.addEventListener("pointerdown",e=>{sx=e.clientX;sy=e.clientY;});
     stage.addEventListener("pointercancel",()=>sx=null);
@@ -1268,11 +1436,7 @@
         turn(e.clientX > r.left+r.width/2 ? 1 : -1);
       }
     });
-    window.addEventListener("resize",fit);
-    cur=0;
-    fit();
 
-    /* 근행요전 음원(gongyobook.mp3) 제어 */
     ghSpeed.addEventListener("input", () => {
       const rate = parseFloat(ghSpeed.value);
       ghAudio.playbackRate = rate;
@@ -1306,7 +1470,6 @@
       setActivePair(ghPlayBtn, ghStopBtn, false);
       stopAutoTurnLoop();
     });
-    // 근행요전 낭독이 끝나면 반복 없이 종료합니다. (마지막 쪽 유지, 시작을 누르면 처음부터 다시 재생)
     ghAudio.addEventListener("ended", () => {
       ghResumeOnReturn = false;
       setActivePair(ghPlayBtn, ghStopBtn, false);
@@ -1328,6 +1491,172 @@
         syncAutoTurnLoop();
       }
     });
+
+    /* ================= 3. 기원문 뷰 (32~35쪽) ================= */
+    const PRAYER_PAGES = {
+      32: `
+        <div class="prayer-wrap">
+          <h1 class="p-title">창가학회 ‘근행요전’에<br>따른 근행과 기원문</h1>
+          <p class="p-guide" style="margin-bottom:34px">어본존<span class="hanja-inline">(御本尊)</span>을 향하여 종을 치고, 제천공양의 의의를 담아 제목삼창을 합니다.</p>
+          <h2 class="p-sec">방편품·자아게 독송과 창제</h2>
+          <p class="p-act">방편품을 독송합니다.(종)</p>
+          <p class="p-act">자아게를 독송합니다.(종)</p>
+          <p class="p-act" style="margin-bottom:14px">제목을 부른 뒤 종을 치고,<br>제목삼창을 합니다.</p>
+          <p class="p-guide">다음 내용을 기원합니다.</p>
+        </div>
+        <div class="num">32</div>
+      `,
+      33: `
+        <div class="prayer-wrap">
+          <h1 class="p-title">어본존에 대한<br>보은감사</h1>
+          <p class="p-body" style="margin-bottom:28px">법화경의 간심<span class="hanja-inline">(肝心)</span>인 남묘호렌게쿄<span class="hanja-inline">(南無妙法蓮華經)</span>의 어본존께 나무하고 보은감사를 드립니다.</p>
+          <p class="p-body" style="margin-bottom:28px">말법<span class="hanja-inline">(末法)</span>의 어본불<span class="hanja-inline">(御本佛)</span> 니치렌 대성인<span class="hanja-inline">(日蓮大聖人)</span>께 나무하고 보은감사를 드립니다.</p>
+          <p class="p-body" style="margin-bottom:26px">닛코 상인<span class="hanja-inline">(日興上人)</span>께 나무하고 보은감사를 드립니다.</p>
+          <p class="p-guide">하고 기원한 뒤 제목삼창을 합니다.</p>
+        </div>
+        <div class="num">33</div>
+      `,
+      34: `
+        <div class="prayer-wrap">
+          <h1 class="p-title" style="margin-bottom:44px">삼대 회장에 대한<br>보은감사</h1>
+          <p class="p-body" style="margin-bottom:30px">창가학회 초대 회장 마키구치 쓰네사부로 선생님, 제2대 회장 도다 조세이 선생님, 제3대 회장 이케다 다이사쿠 선생님을 광선유포의 영원한 스승으로 공경하고, 그 사신홍법<span class="hanja-inline">(死身弘法)</span>의 은덕에 보은감사를 드립니다.</p>
+          <p class="p-guide">하고 기원한 뒤 제목삼창을 합니다.</p>
+        </div>
+        <div class="num">34</div>
+      `,
+      35: `
+        <div class="prayer-wrap">
+          <h1 class="p-title">세계 광선유포의<br>기원과 회향</h1>
+          <div class="p-block">
+            <p class="p-body">세계 광선유포의 대원성취와 만대<span class="hanja-inline">(萬代)</span>에 걸쳐 창가학회의 흥륭을 기원합니다.</p>
+          </div>
+          <div class="p-block">
+            <p class="p-body">자신의 인간혁명과 숙명전환을 기원하고, 모든 소원을 성취하도록 기원합니다.</p>
+            <p class="p-guide">(모든 기원은 여기서 합니다.)</p>
+          </div>
+          <div class="p-block">
+            <p class="p-body">선조대대<span class="hanja-inline">(先祖代代)</span> 및 돌아가신 회원과 우인의 추선공양<span class="hanja-inline">(追善供養)</span>을 위하여</p>
+            <p class="p-guide">(회향 중에 종을 칩니다.)<br>하고 기원한 뒤 제목삼창을 합니다.<br>이어서</p>
+          </div>
+          <div class="p-block">
+            <p class="p-body">세계평화와 일체중생의 행복을 위하여</p>
+            <p class="p-guide">하고 기원한 뒤 종을 치고,<br>제목삼창으로 마칩니다.</p>
+          </div>
+        </div>
+        <div class="num">35</div>
+      `
+    };
+
+    const prayerFaces = [
+      {label:"32쪽", page:32, html:PRAYER_PAGES[32]},
+      {label:"33쪽", page:33, html:PRAYER_PAGES[33]},
+      {label:"34쪽", page:34, html:PRAYER_PAGES[34]},
+      {label:"35쪽", page:35, cls:"p35", html:PRAYER_PAGES[35]}
+    ];
+
+    const prayerBook = $("#prayerBook");
+    const prayerStage = $("#prayerStage");
+    let pCur = 0, pSingle = false, pBusy = false;
+
+    const pPage = (i, side) => prayerFaces[i]
+      ? `<div class="page ${side} ${prayerFaces[i].cls || ""}">${prayerFaces[i].html}</div>`
+      : "";
+    const pNorm = i => {
+      i = Math.max(0, Math.min(i, prayerFaces.length - 1));
+      return pSingle ? i : (i % 2 === 0 ? i + 1 : i);
+    };
+    const pViews = i => pSingle ? [null, i] : [i - 1, i];
+    const pSlot = (x, html) => `<div class="slot" style="left:${x}px">${html}</div>`;
+    const pSpreadHTML = (l, r) => pSingle
+      ? pSlot(0, pPage(r, "r"))
+      : pSlot(0, pPage(l, "l")) + pSlot(401, pPage(r, "r"));
+
+    function renderPrayer() {
+      prayerBook.innerHTML = pSpreadHTML(...pViews(pCur));
+    }
+
+    function turnPrayer(dir, dest) {
+      const to = (dest === undefined) ? pNorm(pCur + dir * (pSingle ? 1 : 2)) : pNorm(dest);
+      if (pBusy || to === pCur) return;
+      pBusy = true;
+      const fwd = dir > 0, [l, r] = pViews(pCur), [nl, nr] = pViews(to);
+      const x = pSingle ? 0 : 401;
+      let front, back, under;
+      if (pSingle) {
+        front = pPage(fwd ? r : nr, "r");
+        back = `<div class="page l"></div>`;
+        under = pSpreadHTML(null, fwd ? nr : r);
+      } else {
+        front = pPage(fwd ? r : nr, "r");
+        back = pPage(fwd ? nl : l, "l");
+        under = pSpreadHTML(fwd ? l : nl, fwd ? nr : r);
+      }
+      prayerBook.innerHTML = under + `<div class="flipper" style="left:${x}px">
+        <div class="face">${front}</div><div class="face back">${back}</div></div>`;
+      const f = prayerBook.querySelector(".flipper");
+      f.style.transition = "none";
+      f.style.transform = `rotateY(${fwd ? 0 : -180}deg)`;
+      f.offsetWidth;
+      f.style.transition = "";
+      f.style.transform = `rotateY(${fwd ? -180 : 0}deg)`;
+      setTimeout(() => {
+        pCur = to;
+        pBusy = false;
+        renderPrayer();
+      }, FLIP_MS + 20);
+    }
+
+    function jumpPrayerTo(targetIndex) {
+      if (pBusy) return;
+      const to = pNorm(targetIndex);
+      if (to === pCur) return;
+      pCur = to;
+      renderPrayer();
+    }
+
+    $("#prayerFirstBtn").addEventListener("click", () => jumpPrayerTo(0));
+    $("#prayerPrevBtn").addEventListener("click", () => turnPrayer(-1));
+    $("#prayerNextBtn").addEventListener("click", () => turnPrayer(1));
+    $("#prayerLastBtn").addEventListener("click", () => jumpPrayerTo(prayerFaces.length - 1));
+
+    function fitPrayer() {
+      const w = prayerStage.clientWidth, h = prayerStage.clientHeight;
+      if (!w || !h) return;
+      pSingle = w < h * 1.0;
+      const bw = pSingle ? 401 : 802;
+      prayerBook.style.width = bw + "px";
+      prayerBook.style.transform = `translate(-50%,-50%) scale(${Math.min((w - 24) / bw, (h - 16) / 756)})`;
+      pCur = pNorm(pCur);
+      if (!pBusy) renderPrayer();
+    }
+
+    let psx = null, psy = 0;
+    prayerStage.addEventListener("pointerdown", e => {
+      if (e.target.closest("#prayerBellBtn")) return;
+      psx = e.clientX;
+      psy = e.clientY;
+    });
+    prayerStage.addEventListener("pointercancel", () => psx = null);
+    prayerStage.addEventListener("pointerup", e => {
+      if (psx === null) return;
+      const dx = e.clientX - psx, dy = e.clientY - psy;
+      psx = null;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) turnPrayer(dx < 0 ? 1 : -1);
+      else if (Math.abs(dx) < 8 && Math.abs(dy) < 8 && !e.target.closest("button")) {
+        const r = prayerBook.getBoundingClientRect();
+        turnPrayer(e.clientX > r.left + r.width / 2 ? 1 : -1);
+      }
+    });
+
+    window.addEventListener("resize", () => {
+      fit();
+      fitPrayer();
+    });
+
+    cur = 0;
+    fit();
+    pCur = 0;
+    fitPrayer();
   </script>
 </body>
 </html>
